@@ -4,8 +4,8 @@ import { parseSeed } from '@futuremagic/core';
 import { classic } from '../src/setting/classic/index';
 import type { SettingModule } from '../src/setting/contract';
 import { Terrain } from '../src/world/terrain';
-import { Skeleton } from '../src/world/skeleton';
-import { Landforms } from '../src/world/landforms';
+import { Skeleton } from '@futuremagic/land';
+import { Landforms } from '@futuremagic/land';
 import { SMALL } from './small';
 import { frontierLand } from './frontierLand';
 
@@ -96,7 +96,7 @@ test('landforms: a pond in a brook valley sits on the valley floor, never in the
 });
 
 test('landforms (K7): a cinder cone rises steeply to a rim round a crater, and the volcanic country holds cones, lava rock and collapsed pits', async () => {
-  const { shapeAt } = await import('../src/world/landforms');
+  const { shapeAt } = await import('@futuremagic/land');
   const cone = { shape: 'cone', L: 100, W: 100, H: 50, seed: 7 } as Parameters<typeof shapeAt>[0];
   const rim = Math.max(...[0.2, 0.3, 0.4, 0.5].map((r) => shapeAt(cone, 100 * r, 0)));
   assert.ok(rim > 0.6 * 50 && rim < 50, `a rim of ${rim.toFixed(1)} m`);

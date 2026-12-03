@@ -7,7 +7,7 @@ import { deriveSeed } from '@futuremagic/core';
 import { roadProfile, routeRoad } from '@futuremagic/settlement';
 import type { DecisionLog, RoadDecision, RoadWay } from '../world/decisions';
 import type { Terrain } from '../world/terrain';
-import { emptyWater, inChannel } from '../world/hydro';
+import { emptyWater, inChannel } from '@futuremagic/land';
 
 /** A place a road can lead to: its middle and how far its houses reach, m. */
 export interface Place {

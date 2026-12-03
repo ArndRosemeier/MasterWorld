@@ -16,7 +16,7 @@ import type { DungeonPlace } from '../world/dungeon/cellar';
 import { setPiecesFor } from '../world/dungeon/setPieces';
 import type { Terrain } from '../world/terrain';
 import { townById, type Town } from '../world/town';
-import { ringSpot } from '../world/spiral';
+import { ringSpot } from '@futuremagic/land';
 
 /** Houses that dig cellars: lived in, not the temple, the hall or the stable. */
 const CELLARED: readonly TownBuilding['kind'][] = ['house', 'cottage', 'inn', 'bakery', 'workshop', 'smithy'];

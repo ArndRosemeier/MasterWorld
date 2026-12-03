@@ -3,7 +3,7 @@
  * setting's start rules (biome, elevation, gentle ground). Deterministic per seed.
  */
 import type { SettingModule, StartSpec } from '../setting/contract';
-import { emptySample, type Skeleton } from './skeleton';
+import { emptySample, type Skeleton } from '@futuremagic/land';
 
 export interface StartPlace {
   x: number;

@@ -6,7 +6,7 @@ import { openHouse, readyMesh, townMeshBuffers, townMeshes, type OpenHouse, type
 import { guildHouses, guildSigns } from '../game/guilds';
 import type { Terrain } from '../world/terrain';
 import { openWorld } from '../vgm/builder';
-import { adoptTiles, traced, type TracedTile } from '../world/hydro';
+import { adoptTiles, traced, type TracedTile } from '@futuremagic/land';
 import { waterMask, type MaskJob } from '../world/water';
 import { settingById } from '../setting/index';
 import { horizonMap, type HorizonSpec } from '../world/horizon';

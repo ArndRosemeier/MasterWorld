@@ -436,7 +436,7 @@
     "reason": "Delve.beaten is the den's, except for an empty place (a sight, D57), which is done once what lies at its end is searched."
   },
   {
-    "key": "same name: masterworld/vgm/dungeons.ts#cliff + masterworld/world/skeleton.ts#cliff",
+    "key": "same name: land/skeleton.ts#cliff + masterworld/vgm/dungeons.ts#cliff",
     "reason": "Unrelated: the ground rule for a place standing at a cliff's foot (a DungeonForm.stands key), and the skeleton's sea cliff height."
   },
   {
@@ -752,7 +752,7 @@
     "reason": "Shader node math (TSL): the same short operator chains in unrelated shaders (stone, water, spell effects); not a copy of a pattern."
   },
   {
-    "key": "idiom: [.length .pop] in masterworld/world/cave/reader.ts + masterworld/world/cave/solution.ts + masterworld/world/hydro.ts",
+    "key": "idiom: [.length .pop] in land/hydro.ts + masterworld/world/cave/reader.ts + masterworld/world/cave/solution.ts",
     "reason": "Stack-and-heap loops (pop until empty, size of a search frontier) written out in each search; the cave reader's Dijkstra and flood fills, not a copy."
   },
   {
@@ -760,7 +760,7 @@
     "reason": "A start time taken for the stage's millisecond count (`Date.now` as the default clock), as the other cave stages do."
   },
   {
-    "key": "idiom: [.pop .size] in masterworld/game/evening.ts + masterworld/sim/nav.ts + masterworld/world/cave/reader.ts + masterworld/world/hydro.ts + masterworld/world/lakes.ts",
+    "key": "idiom: [.pop .size] in land/hydro.ts + land/lakes.ts + masterworld/game/evening.ts + masterworld/sim/nav.ts + masterworld/world/cave/reader.ts",
     "reason": "Stack-and-heap loops (pop until empty, size of a search frontier) written out in each search; the cave reader's Dijkstra and flood fills, not a copy."
   },
   {
@@ -824,7 +824,7 @@
     "reason": "Both implement the rock-distance seam of DungeonSpace; the formed cave reads its carved brick field, the built dungeon its walls."
   },
   {
-    "key": "idiom: [.PI .float Math] in masterworld/render/volcano/VolcanoView.ts + masterworld/world/landforms.ts + masterworld/world/rocks.ts",
+    "key": "idiom: [.PI .float Math] in land/landforms.ts + masterworld/render/volcano/VolcanoView.ts + masterworld/world/rocks.ts",
     "reason": "A random angle round a point (Math.PI * 2 * rng.float()): one expression, no shared work."
   },
   {
@@ -980,7 +980,7 @@
     "reason": "A point at an angle and a distance from a middle (x + cos a * r, z + sin a * r): plain trigonometry, each placing its own things; rocks.ts added a fifth use (rocks round a tor's crown), volcano.ts a sixth (the crater rim's crests)."
   },
   {
-    "key": "idiom: [.cos .sin .x .z Math] in masterworld/render/volcano/VolcanoView.ts + masterworld/render/weather/WeatherView.ts + masterworld/sim/spots.ts + masterworld/sim/townLife.ts + masterworld/vgm/zones.ts + masterworld/world/rocks.ts + masterworld/world/sites.ts + masterworld/world/volcano.ts",
+    "key": "idiom: [.cos .sin .x .z Math] in land/volcano.ts + masterworld/render/volcano/VolcanoView.ts + masterworld/render/weather/WeatherView.ts + masterworld/sim/spots.ts + masterworld/sim/townLife.ts + masterworld/vgm/zones.ts + masterworld/world/rocks.ts + masterworld/world/sites.ts",
     "reason": "A point at an angle and a distance from a middle (x + cos a * r, z + sin a * r): plain trigonometry, each placing its own things; rocks.ts added a fifth use (rocks round a tor's crown), volcano.ts a sixth (the crater rim's crests)."
   },
   {
@@ -1138,5 +1138,13 @@
   {
     "key": "same name: masterworld/app/savesUi.ts#make + stage/kinds.ts#make",
     "reason": "A kind's make (@futuremagic/stage Kinds: its one material, built on first use) and the saves panel's new-save action; only the name matches."
+  },
+  {
+    "key": "same name: land/land.ts#height + masterworld/game/evening.ts#height",
+    "reason": "Only the name matches: evening.ts implements WalkWorld's height (the game's walk world with cellars, rooms and folk); Land.height (@futuremagic/land) is the natural land, which Terrain overrides with what stands on it."
+  },
+  {
+    "key": "same name: land/land.ts#height + masterworld/main.ts#height",
+    "reason": "Only the name matches: main.ts hands the hero's walker a height() (the cellar's floor, else the drawn land); Land.height (@futuremagic/land) is the natural land, which Terrain overrides with what stands on it."
   }
 ]

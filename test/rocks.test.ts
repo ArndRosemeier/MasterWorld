@@ -5,7 +5,7 @@ import { rockModel } from '@futuremagic/rocks';
 import { classic } from '../src/setting/classic/index';
 import { Terrain } from '../src/world/terrain';
 import { drawnOf } from '../src/world/drawnGround';
-import { FORM_CELL } from '../src/world/landforms';
+import { FORM_CELL } from '@futuremagic/land';
 import { ROCK_STRIDE, Rocks, STEP_OVER, obstaclesOf, rockKinds, rockPlacement, talusOf } from '../src/world/rocks';
 import { Walker } from '../src/game/walker';
 import { SMALL } from './small';

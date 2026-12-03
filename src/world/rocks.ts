@@ -1,6 +1,6 @@
 /**
  * Rock on the land (D55, plan 5.6 layer 3): outcrops, boulders, erratics and fallen blocks, placed by the
- * landforms' rules (world/landforms.ts): a tor's crown of blocks and spires, a boulder field, a lone erratic,
+ * landforms' rules (@futuremagic/land `landforms.ts`): a tor's crown of blocks and spires, a boulder field, a lone erratic,
  * blocks along a scarp's face and a ravine's walls, a ridge's crest, a sinkhole's rim. Each landform's rocks
  * come from its own seed, so every thread agrees; each is set on the ground by the shared seat
  * (@futuremagic/core seatHeight), a little sunk in. Bodies walk round them (`Rocks`).
@@ -11,7 +11,7 @@
  */
 import { Rng, hash2i, seatHeight } from '@futuremagic/core';
 import { ROCK_SHAPES, rockModel, type RockShape } from '@futuremagic/rocks';
-import { FORM_CELL, type Landform } from './landforms';
+import { FORM_CELL, type Landform } from '@futuremagic/land';
 import type { Terrain } from './terrain';
 import { FetchedCells } from './fetchedCells';
 import { drawnOf } from './drawnGround';
@@ -108,7 +108,7 @@ export function rocksOf(f: Landform): number[] {
   return out;
 }
 
-/** A landform's phase (as world/landforms.ts shapeAt reads it from its seed). */
+/** A landform's phase (as @futuremagic/land `landforms.ts` shapeAt reads it from its seed). */
 const phaseOf = (f: Landform): number => (f.seed % 1000) / 159.2;
 
 /** Spacing of the spots where blocks may lie at a mesa wall's foot (metres). */

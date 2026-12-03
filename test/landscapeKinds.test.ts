@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
 import { classic } from '../src/setting/classic/index';
-import { Skeleton } from '../src/world/skeleton';
+import { Skeleton } from '@futuremagic/land';
 
 /** Near the start town of seed masterworld (in a mesa valley, L5). */
 const START = { x: -23900, z: 36100 };

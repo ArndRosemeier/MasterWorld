@@ -11,7 +11,7 @@ import { coinText } from '../game/items';
 import type { VoyageDef } from '../setting/contract';
 import { fill } from '../talk/folk';
 import { riverMouths } from '../world/coast';
-import { nearestFirst } from '../world/spiral';
+import { nearestFirst } from '@futuremagic/land';
 import { settlementOf, type DecisionLog, type DelayDecision, type HarbourAt, type JourneyDecision, type RegionDecision, type TownDecision } from '../world/decisions';
 import { wayLength, type Voyage } from '../world/fleet';
 import { compass } from './dungeons';

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
-import { Skeleton } from '../src/world/skeleton';
+import { Skeleton } from '@futuremagic/land';
 import { classic } from '../src/setting/classic/index';
 
 const sk = new Skeleton(parseSeed('masterworld'), classic.world);

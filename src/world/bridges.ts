@@ -7,7 +7,7 @@
  */
 import { lerp, smoothstep } from '@futuremagic/core';
 import type { BuildingMesh } from '@futuremagic/settlement';
-import { emptyWater, inChannel, type Hydrology } from './hydro';
+import { emptyWater, inChannel, type Hydrology } from '@futuremagic/land';
 import { WAY_WIDTH, emptyRoad, type RoadNet } from './roads';
 import type { RoadDecision } from './decisions';
 import type { Town } from './town';

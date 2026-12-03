@@ -4,8 +4,8 @@
  * their spill level, rivers at their sloping level (hydro.ts).
  */
 import { smoothstep } from '@futuremagic/core';
-import { emptyWater, inChannel } from './hydro';
-import { LAKE_GRID, type Lake } from './lakes';
+import { emptyWater, inChannel } from '@futuremagic/land';
+import { LAKE_GRID, type Lake } from '@futuremagic/land';
 import type { Terrain } from './terrain';
 
 export const SEA_LEVEL = 0;

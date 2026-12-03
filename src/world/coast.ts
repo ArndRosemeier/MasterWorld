@@ -4,7 +4,7 @@
  * seed without coordinates written into the scripts.
  */
 import type { Terrain } from './terrain';
-import { spiralFind } from './spiral';
+import { spiralFind } from '@futuremagic/land';
 
 export type CoastKind = 'beach' | 'cliff' | 'under';
 

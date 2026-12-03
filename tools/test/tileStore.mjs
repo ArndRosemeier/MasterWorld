@@ -6,7 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { useTileStore } from '../../src/world/hydro.ts';
+import { useTileStore } from '@futuremagic/land';
 
 const dir = process.env.MW_TILE_STORE;
 if (dir) {

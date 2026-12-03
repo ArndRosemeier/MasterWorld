@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
-import { Skeleton, emptySample, pickBiome } from '../src/world/skeleton';
+import { Skeleton, emptySample, pickBiome } from '@futuremagic/land';
 import { findStart, slopeAt, vistaAt } from '../src/world/start';
 import { classic } from '../src/setting/classic/index';
 

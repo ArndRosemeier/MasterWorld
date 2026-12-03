@@ -12,7 +12,7 @@ import { harbourSpots, riverMouths } from '../world/coast';
 import { findStart, startGround, type StartPlace } from '../world/start';
 import { bankSpots, byFreshWater, freshWaterEdge, WATER_REACH } from '../world/freshWater';
 import { Terrain } from '../world/terrain';
-import type { HydroOptions } from '../world/hydro';
+import type { HydroOptions } from '@futuremagic/land';
 import { holdSite } from '../world/hold';
 import { archNear, type ArchSite } from '../world/volumes';
 import { promiseCellar, retreatSite } from './dungeons';

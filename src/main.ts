@@ -22,7 +22,7 @@ import { SettingsStore } from './app/settings';
 import type { WalkWorld } from './game/walker';
 import { Trunks } from './world/trunks';
 import { nearestCoast } from './world/coast';
-import { nearestFirst } from './world/spiral';
+import { nearestFirst } from '@futuremagic/land';
 import { UNDER_LENS, updateVeil } from './render/underwater';
 import { Rocks } from './world/rocks';
 import { RockView } from './render/rocks/RockView';
@@ -186,7 +186,7 @@ import { Standing, changeLine, householdOf, peopleOf, tierFloor } from './game/s
 import type { HoldDecision } from './world/decisions';
 import { COURT } from './world/hold';
 import { DrawnGround, drawnSource } from './world/drawnGround';
-import { emptyWater, inChannel, tracedTiles } from './world/hydro';
+import { emptyWater, inChannel, tracedTiles } from '@futuremagic/land';
 import { onLand } from './world/dungeon/site';
 import { mover } from './render/moverShadow';
 

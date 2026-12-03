@@ -16,7 +16,7 @@ import { parseSeed } from '@futuremagic/core';
 import { classic } from '../../src/setting/classic/index';
 import { startPlace } from '../../src/vgm/builder';
 import { Terrain } from '../../src/world/terrain';
-import { emptyWater } from '../../src/world/hydro';
+import { emptyWater } from '@futuremagic/land';
 
 const SIDE = 16_000, STEP = 40;
 const seeds = process.argv.slice(2).length ? process.argv.slice(2) : ['masterworld', 'vj4985', 'vc1bkb', 'alpha'];

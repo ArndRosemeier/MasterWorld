@@ -9,7 +9,7 @@ import { tooSteep } from '@futuremagic/settlement';
 import { TownGround, type Town } from '../src/world/town';
 import { grassMask } from '../src/world/grass';
 import { bridgesOn, deckAt, townBridges, type Bridge } from '../src/world/bridges';
-import { emptyWater, inChannel } from '../src/world/hydro';
+import { emptyWater, inChannel } from '@futuremagic/land';
 import { RoadNet } from '../src/world/roads';
 import { frontierLand } from './frontierLand';
 

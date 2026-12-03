@@ -16,7 +16,7 @@ import { woodsOf } from '../world/flora';
 import { COURT } from '../world/hold';
 import type { Bridge } from '../world/bridges';
 import type { Town } from '../world/town';
-import type { Volcano } from '../world/volcano';
+import type { Volcano } from '@futuremagic/land';
 import { polyCentroid, type TownBuilding } from '@futuremagic/settlement';
 import type { Need } from '../vgm/director';
 import type { Made } from '../vgm/toolbox';

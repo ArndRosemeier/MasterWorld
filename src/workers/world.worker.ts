@@ -14,7 +14,7 @@ import { roadMask } from '../world/roads';
 import type { Decision, RegionDecision, RoadDecision, RoadWay } from '../world/decisions';
 import { linkRoad, type Place } from '../vgm/roads';
 import { serve } from './serve';
-import { packTile } from '../world/hydro';
+import { packTile } from '@futuremagic/land';
 import { nextRegion, type FrontierAsk } from '../vgm/frontier';
 import { layOutZone, type ZoneAsk } from '../vgm/zones';
 

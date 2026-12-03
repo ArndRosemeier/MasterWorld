@@ -3,7 +3,7 @@
  * come back as promises. Each worker script handles `{ id, job }` and answers `{ id, result }` or `{ id, error }`.
  */
 import { joinPieces, maskPieces } from '../world/water';
-import { adoptTiles, type Hydrology, type TracedTile } from '../world/hydro';
+import { adoptTiles, type Hydrology, type TracedTile } from '@futuremagic/land';
 
 /** A wide water mask is made in this many pieces a side, spread over the terrain workers. */
 const WATER_PIECES = 4;
@@ -211,7 +211,7 @@ export class WorldJobs {
     return this.pool.run({ kind: 'roads', seed: this.seed, setting: this.setting, x0, z0, size, res }) as Promise<Float32Array>;
   }
 
-  /** A brook tile's brooks and sediment floors, traced in the world worker (world/hydro.ts packTile). */
+  /** A brook tile's brooks and sediment floors, traced in the world worker (@futuremagic/land `hydro.ts` packTile). */
   brooks(tx: number, tz: number): Promise<Float64Array> {
     return this.pool.run({ kind: 'brooks', seed: this.seed, setting: this.setting, tx, tz }) as Promise<Float64Array>;
   }
