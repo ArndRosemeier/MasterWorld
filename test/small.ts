@@ -1,4 +1,4 @@
-import type { HydroOptions } from '../src/world/hydro';
+import type { HydroOptions } from '@futuremagic/land';
 
 /**
  * A small rivers' grid for tests: a 192 km tile instead of the game's 1024 km one. Building the big tile

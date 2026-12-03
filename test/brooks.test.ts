@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
 import { classic } from '../src/setting/classic/index';
 import { Terrain } from '../src/world/terrain';
-import { BROOKS, HydroTile, brookDepth, packTile, tracedTiles, unpackTile } from '../src/world/hydro';
+import { BROOKS, HydroTile, brookDepth, packTile, tracedTiles, unpackTile } from '@futuremagic/land';
 import { DRY, flowSpeed, waterMask } from '../src/world/water';
 import { finerFor } from '../src/world/chunkMesh';
 import { SMALL } from './small';

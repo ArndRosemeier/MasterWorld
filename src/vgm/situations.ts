@@ -19,7 +19,7 @@ import { encounterFor } from './encounters';
 import type { Need } from './director';
 import { openEvents, refugeOf } from './events';
 import { keptOf } from './leads';
-import { ringSpot } from '../world/spiral';
+import { ringSpot } from '@futuremagic/land';
 
 /** The setting's situation of a kind (none: it stages none such). */
 export function situationOf(setting: Pick<SettingModule, 'situations'>, kind: SituationKind): SituationDef | undefined {

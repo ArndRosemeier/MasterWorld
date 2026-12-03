@@ -2,7 +2,7 @@
  * Brook tiles for the main thread, traced in the world worker ahead of the hero (D50): tracing one takes
  * 0.2-0.3 s, too long for a frame (floor F2). A tile still missing when the land needs it is traced here.
  */
-import type { Hydrology } from '../world/hydro';
+import type { Hydrology } from '@futuremagic/land';
 import type { WorldJobs } from '../workers/pool';
 
 /** How far round the hero brook tiles are fetched, metres (a tile is 32 km; the VGM looks about 3 km ahead). */

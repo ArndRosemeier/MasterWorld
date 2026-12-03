@@ -19,7 +19,7 @@ import type { Steed } from '../game/horse';
 import type { Terrain } from '../world/terrain';
 import { TOWN_RASTER, TownGround, type Town } from '../world/town';
 import { canopySampler, type Canopy } from '../world/canopy';
-import { emptyWater } from '../world/hydro';
+import { emptyWater } from '@futuremagic/land';
 import type { WeatherState } from '../world/weather';
 import type { FightCue } from './encounter';
 import type { SpellSound } from './spellView';

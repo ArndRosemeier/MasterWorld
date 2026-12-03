@@ -86,7 +86,7 @@ test('climb: spent, the climber lets go and falls; the fall is measured', () => 
   assert.ok(w.fell > 4, `fell ${w.fell.toFixed(1)} m`);
 });
 
-/** How far in from a pass's foot the bot goes: its ramp reaches the top 50 m in from the wall's foot (world/skeleton.ts PASS_TOP), then 40 m on. */
+/** How far in from a pass's foot the bot goes: its ramp reaches the top 50 m in from the wall's foot (@futuremagic/land `skeleton.ts` PASS_TOP), then 40 m on. */
 const PASS_INWARD = 90;
 
 /** A pass's foot: where a ramp of fallen rock starts up a wall (the noise is read at the foot, so it runs straight up). */

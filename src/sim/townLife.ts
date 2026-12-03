@@ -711,8 +711,12 @@ export class TownLife {
     while (left > 0 && a.pi * 2 < a.path.length) {
       const px = a.path[a.pi * 2], pz = a.path[a.pi * 2 + 1];
       const dx = px - a.x, dz = pz - a.z, d = Math.hypot(dx, dz);
-      // Stepped aside, the straight way on to the next point would cut through a house's corner: back to the last first.
-      if (a.off && a.pi > 0 && d > 1e-6 && this.footprints.blocked(a.x + (dx / d) * Math.min(left, d), a.z + (dz / d) * Math.min(left, d), BODY * 0.5)) { a.pi--; a.off = false; continue; }
+      // Stepped aside (round someone, past a corner), the straight way on to the next point may cut through a house:
+      // round it first (going back to the last point is not enough when the steps aside went past a house's corner).
+      if (a.off && d > 1e-6) {
+        a.off = false;
+        if (!this.openLine(a.x, a.z, px, pz)) { a.path.splice(a.pi * 2, 0, ...wayRound([a.x, a.z, px, pz], this.footprints).slice(2, -2)); continue; }
+      }
       if (minded && d > 1e-6 && !this.atDoor(a)) {
         // A bend of the way with someone at it: on to the next point already (everyone's way meets at the
         // street graph's points; held to them exactly, a crowd knots there).

@@ -1,5 +1,5 @@
 /**
- * Islands as promises (S7, plan 13, D60): the islands out at sea (world/skeleton.ts `isleOf`) are no one's until the
+ * Islands as promises (S7, plan 13, D60): the islands out at sea (@futuremagic/land `skeleton.ts` `isleOf`) are no one's until the
  * VGM promises one. When a harbour master is asked for passage, the nearest island in a voyage's reach that has no
  * village yet gets one: a handful of fishers' houses round a quay on the shore facing the harbour asked from
  * (`islandFor`, a region the Builder builds like any other). Sailors talk of it as the harbour master offers passage
@@ -9,9 +9,9 @@
 import type { IslandsDef, VoyageDef } from '../setting/contract';
 import { freeBerths, planHarbour } from '@futuremagic/settlement';
 import { harbourSpots } from '../world/coast';
-import { nearestFirst } from '../world/spiral';
+import { nearestFirst } from '@futuremagic/land';
 import type { DungeonDecision, RegionDecision, TownDecision } from '../world/decisions';
-import type { Isle } from '../world/skeleton';
+import type { Isle } from '@futuremagic/land';
 import type { Terrain } from '../world/terrain';
 import type { Town } from '../world/town';
 import { dungeonFor, type DungeonContext } from './dungeons';

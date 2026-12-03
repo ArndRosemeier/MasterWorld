@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
 import { Terrain } from '../src/world/terrain';
-import { VOLCANO, acrossFlow, flowHalf, scorched } from '../src/world/volcano';
+import { VOLCANO, acrossFlow, flowHalf, scorched } from '@futuremagic/land';
 import { settingById } from '../src/setting/index';
 import { SMALL } from './small';
 

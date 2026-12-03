@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
 import { classic } from '../src/setting/classic/index';
-import { Skeleton } from '../src/world/skeleton';
+import { Skeleton } from '@futuremagic/land';
 import { PRESETS, Weather, calm, type Climate, lightning, orderWeight, prevailingWind, type WeatherState } from '../src/world/weather';
 
 const seed = parseSeed('masterworld');

@@ -1,11 +1,12 @@
 /**
- * The terrain surface: the skeleton's elevation plus local detail (the height field layer of 5.6). Pure,
- * deterministic, evaluated in workers for meshes and on the main thread for walking.
+ * The terrain surface: the natural land (@futuremagic/land: the skeleton's elevation, the water, landforms, volcanoes
+ * and local detail; the height field layer of 5.6) with what the decision log builds on it (towns, roads, holds, the
+ * camps' ruins, rock volumes, clearings). Pure, deterministic, evaluated in workers for meshes and on the main thread
+ * for walking.
  */
-import { Noise, deriveSeed, lerp, smin, smoothstep } from '@futuremagic/core';
-import { SHORE, Skeleton, emptySample } from './skeleton';
-import { BROOKS, HYDRO, Hydrology, emptyWater, inChannel, shapeByWater, type HydroOptions, type WaterHere } from './hydro';
-import { campDefOf, type SettingModule } from '../setting/contract';
+import { lerp, smin, smoothstep } from '@futuremagic/core';
+import { BROOKS, HYDRO, Land, inChannel, nearVent, scorched, shapeByWater, type HydroOptions, type WaterHere } from '@futuremagic/land';
+import { campDefOf, type SettingModule, type WorldShape } from '../setting/contract';
 import { ArchField, BLEND } from './volumes';
 import { settlementOf, type CampDecision, type Decision, type DecisionLog, type HoldDecision, type RoadDecision, type TownDecision } from './decisions';
 import { holdBare, holdGround } from './hold';
@@ -16,103 +17,16 @@ import { RoadNet } from './roads';
 import { brookCuts } from './bridges';
 import type { Field, TownPlan } from '@futuremagic/settlement';
 import { Town, TownGround } from './town';
-import { Landforms, type Landform } from './landforms';
-import type { Lake } from './lakes';
-import { Volcanoes, lavaIn, lowestCrest, nearVent, scorched, type Volcano } from './volcano';
 
-/**
- * How far out from a town's middle the landforms are eased away (its farms and outlying houses stand on calm
- * ground; the planner places them before it knows of any landform), metres.
- */
-/** How far (m) from a brook a dell keeps above its water (`Hydrology.brookFloor`). */
-const DELL_REACH = 120;
-/** Rings (times its half length) on which a dell's rim is looked at; how far (m) its pond keeps below it; least depth (m) it keeps. */
-const POND_RIM = [1, 1.15, 1.4] as const;
-const POND_FREEBOARD = 0.3;
-const POND_MIN_DEPTH = 0.8;
-/** From how far past a brook's edge (m) to how far the land's small shapes ease in beside it. */
-const BROOK_CLEAR = [4, 40] as const;
-const formsOut = (radius: number): number => radius * 2.5 + 130;
-
-export class Terrain {
-  readonly skeleton: Skeleton;
-  private readonly detail: Noise;
-  readonly hydro: Hydrology;
-  /** The setting's biomes (skeleton samples index them). */
-  readonly biomes: SettingModule['world']['biomes'];
-  private readonly here: WaterHere = emptyWater();
-  private readonly brook: WaterHere = emptyWater();
-  private readonly wetProbe: WaterHere = emptyWater();
-  /** The small shapes of the land (D55): knolls, dells, gullies … and the middle band of relief. */
-  readonly landforms: Landforms;
-  /** The active volcanoes of volcanic country (K7d). */
-  readonly volcanoes: Volcanoes;
-
+export class Terrain extends Land<WorldShape> {
   /** `hydro`, `brooks`: tile sizes for drainage (tests use small tiles; null: no brooks). */
-  constructor(readonly seed: number, readonly setting: SettingModule, hydro: HydroOptions = HYDRO, brooks: HydroOptions | null = BROOKS) {
-    this.skeleton = new Skeleton(seed, setting.world);
-    this.detail = new Noise(deriveSeed(seed, 'terrain', 'detail'));
-    this.hydro = new Hydrology(this.skeleton, hydro, brooks);
-    this.biomes = setting.world.biomes;
-    this.landforms = new Landforms(
-      seed, setting.world, this.skeleton,
-      (x, z) => this.hydro.riverAt(x, z, this.wetProbe).river || this.hydro.brookFloor(x, z, DELL_REACH) < Infinity,
-      (x, z) => this.erodedLand(x, z),
-    );
-    this.volcanoes = new Volcanoes(seed, this.skeleton, (x, z) => this.hydro.riverAt(x, z, this.wetProbe).river || this.hydro.brookFloor(x, z, DELL_REACH) < Infinity);
+  constructor(seed: number, readonly setting: SettingModule, hydro: HydroOptions = HYDRO, brooks: HydroOptions | null = BROOKS) {
+    super(seed, setting.world, { hydro, brooks });
   }
 
-  /** The level a volcano's lava lake stands at (m; null: it holds none): under its rim's lowest crest, which a spilling lake brims. */
-  private readonly lakeLevels = new WeakMap<Volcano, number | null>();
-  lakeLevel(v: Volcano): number | null {
-    if (v.state === 'steaming') return null;
-    let y = this.lakeLevels.get(v);
-    if (y === undefined) {
-      const low = lowestCrest(v, (x, z) => this.height(x, z));
-      y = low - (v.state === 'erupting' ? 0.35 : v.drop);
-      if (y - this.height(v.x, v.z) < 3) y = null;
-      this.lakeLevels.set(v, y);
-    }
-    return y;
-  }
-
-  /**
-   * The height of the lava's surface at (x, z) when lava lies there (a volcano's lake, or a flow in its channel), else null
-   * (the hero burns in it).
-   */
-  lavaAt(x: number, z: number): number | null {
-    const v = this.volcanoes.holding(x, z);
-    if (!v || v.state === 'steaming') return null;
-    const ground = this.height(x, z), lake = this.lakeLevel(v), kind = lavaIn(v, x, z, ground, lake);
-    return kind === 'lake' ? lake : kind === 'flow' ? ground + 0.3 : null;
-  }
-
-  /** Each pond's level as the land drawn round it holds it (NaN: it holds none), by dell. */
-  private readonly pondLevels = new WeakMap<Landform, number>();
-
-  /**
-   * A dell pond's water level at (x, z), NaN where there is none. The pond was set on the land before towns, roads and
-   * the water's banks shaped it; checked here against the land as drawn: where that rim lies lower, the pond sinks
-   * below it, or holds no water at all (else it floats over the land with its edge hanging down to the ground).
-   */
-  pondAt(x: number, z: number): number {
-    const f = this.landforms.pondOf(x, z);
-    if (!f) return NaN;
-    let level = this.pondLevels.get(f);
-    if (level === undefined) {
-      let rim = Infinity;
-      for (const r of POND_RIM) for (let a = 0; a < 24; a++) rim = Math.min(rim, this.height(f.x + Math.cos((a * Math.PI) / 12) * f.L * r, f.z + Math.sin((a * Math.PI) / 12) * f.L * r));
-      level = Math.min(f.pond, rim - POND_FREEBOARD);
-      if (level - this.height(f.x, f.z) < POND_MIN_DEPTH) level = NaN;
-      this.pondLevels.set(f, level);
-    }
-    return level;
-  }
-
-  /** The towns' grounds hold no landforms (a town levels its ground). */
+  /** The towns calm their ground and hold no landforms or volcanoes (a town levels its ground). */
   private freeTowns(): void {
-    this.landforms.setFree(this.townSpots.map((s) => ({ x: s.d.x, z: s.d.z, r: formsOut(s.d.radius) * 0.7, calm: formsOut(s.d.radius) })));
-    this.volcanoes.keepFree(this.townSpots.map((s) => ({ x: s.d.x, z: s.d.z, r: formsOut(s.d.radius) })));
+    this.calmAround(this.townSpots.map((s) => ({ x: s.d.x, z: s.d.z, radius: s.d.radius, level: s.level })));
   }
 
   private fields: ArchField[] = [];
@@ -126,8 +40,6 @@ export class Terrain {
   /** The camps' great ruins (D69, Z4 in play): they shape the ground they stand on. */
   private readonly ruinMap = new Map<string, CampRuin>();
   private ruinList: CampRuin[] = [];
-  private readonly probe = emptySample();
-  private readonly wet = { river: 0, lake: 0 };
   private roadNet = new RoadNet();
   private readonly clearingMap = new Map<string, Clearing>();
   /** Counts up whenever the land's heights may change (a road laid, a town founded): caches of them start over (world/drawnGround.ts). */
@@ -263,17 +175,6 @@ export class Terrain {
     return this.roadNet;
   }
 
-  /** The biome at a point (an index into `biomes`; -1 under the sea). */
-  biomeAt(x: number, z: number): number {
-    return this.skeleton.sample(x, z, this.probe).biome;
-  }
-
-  /** The id of the biome at a point (null under the sea). */
-  biomeIdAt(x: number, z: number): string | null {
-    const b = this.biomeAt(x, z);
-    return b < 0 ? null : this.biomes[b].id;
-  }
-
   /** The rock volumes standing on this land. */
   get volumes(): readonly ArchField[] {
     return this.fields;
@@ -313,30 +214,6 @@ export class Terrain {
     return null;
   }
 
-  /** Depth of open water at a point (> 0: sea, lake or river), roughly: for keeping things out of it. `h`: its height, when known. */
-  waterDepth(x: number, z: number, h = this.height(x, z)): number {
-    if (h < 0.3) return 0.3 - h;
-    const w = this.clearOfWater(x, z, h, this.wet);
-    return Math.max(-w.river, 0.3 - w.lake, 0);
-  }
-
-  /**
-   * A mesa wall with holds at (x, z) (D56: a stretch of broken rock, cracks and ledges): the way into it, as a
-   * unit vector (reused: read it before the next call); null where the rock is sheer or there is no wall.
-   */
-  climbable(x: number, z: number): { readonly nx: number; readonly nz: number } | null {
-    const sk = this.skeleton;
-    if (sk.mesaWeight(x, z) < 0.5) return null;
-    sk.mesaRise(x, z);
-    const m = sk.lastMesa;
-    if (m.climb < 0.5 || m.u < -5) return null;
-    this.grip.nx = m.nx;
-    this.grip.nz = m.nz;
-    return this.grip;
-  }
-
-  private readonly grip = { nx: 0, nz: 0 };
-
   /**
    * The solid ground near a volume as a signed distance (positive in air): its rock blended into the
    * height field, as it is meshed. Null away from every volume (the height field alone holds there).
@@ -356,26 +233,8 @@ export class Terrain {
     return false;
   }
 
-  /**
-   * How far a spot of ground `h` high is from open water: metres beyond the nearest river's edge, and
-   * metres above the lake it lies by (Infinity where there is none). For what grows near the water.
-   */
-  clearOfWater(x: number, z: number, h: number, out: { river: number; lake: number }): { river: number; lake: number } {
-    const w = this.hydro.query(x, z, this.here);
-    out.river = w.river ? w.dist - w.half : Infinity;
-    out.lake = Number.isNaN(w.lake) ? Infinity : h - w.lake;
-    const pond = this.pondAt(x, z);
-    if (!Number.isNaN(pond)) out.lake = Math.min(out.lake, h - pond);
-    return out;
-  }
-
-  /** How steep the ground is at (x, z), roughly: the larger rise per metre over `d` metres east or south (`h`: its height, when known). */
-  steepness(x: number, z: number, d: number, h = this.height(x, z)): number {
-    return Math.max(Math.abs(this.height(x + d, z) - h), Math.abs(this.height(x, z + d) - h)) / d;
-  }
-
   /** Ground height above the sea surface, metres: the land's own, as the holds and the camps' great ruins shape it. */
-  height(x: number, z: number): number {
+  override height(x: number, z: number): number {
     return onRuins(this.ruinList, x, z, this.beforeRuins(x, z));
   }
 
@@ -387,106 +246,17 @@ export class Terrain {
   }
 
   /**
-   * The land before rivers and brooks dig their beds: `r`, `bk` the river and brook here (null: as if there were no
-   * water, `dryLand`), which ease the landforms away from their banks.
+   * A road levels its bed and shoulders; a river still cuts its ford, and a brook its channel through the shoulders
+   * and, under the road's bridge, its bed (world/bridges.ts).
    */
-  /**
-   * The land's big shape as erosion left it, before its small shapes: the skeleton, with the hollows' sediment floors
-   * (W2) and the brooks' valleys carved into it (W4b).
-   */
-  private erodedLand(x: number, z: number, big = this.skeleton.elevation(x, z)): number {
-    return big > 0 ? Math.min(this.hydro.onFloors(x, z, big), this.hydro.valeAt(x, z)) : big;
-  }
-
-  private landShape(x: number, z: number, r: WaterHere | null, bk: WaterHere | null, lake: Lake | null = null): number {
-    const big = this.skeleton.elevation(x, z), shore = this.skeleton.lastShore, base = this.erodedLand(x, z, big);
-    // The swash: low swells along the waterline (beach cusps), so the water's edge curves gently instead of
-    // running dead straight; they die out on dry sand and in deeper water.
-    const swash = Math.abs(base) < 2.5 ? (1 - smoothstep(0.6, 2.5, Math.abs(base))) * this.detail.fbm2(x / 22 - 40.1, z / 22 + 8.8, 2) * 0.15 : 0;
-    const e = base + swash;
-    if (e <= 0) return e;
-    // Small undulations everywhere, rougher where the land is high; none on the beach, so it runs smoothly
-    // into the water instead of the waterline wandering over bumps.
-    let calm = Math.max(smoothstep(SHORE.berm + 0.6, SHORE.berm + 5, e), smoothstep(350, 700, shore));
-    // Landforms keep further from the beach, and out of towns altogether.
-    let forms = Math.max(smoothstep(SHORE.berm + 3, SHORE.berm + 10, e), smoothstep(350, 700, shore));
-    let level = e;
-    for (const s of this.townSpots) {
-      // A town calms its ground: most of the small relief goes, and the market is level.
-      const d = Math.hypot(x - s.d.x, z - s.d.z), R = s.d.radius;
-      if (d > Math.max(R * 1.8, formsOut(R))) continue;
-      const market = smoothstep(40, 22, d);
-      calm *= (1 - 0.75 * smoothstep(R * 1.8, R * 1.1, d)) * (1 - market);
-      forms *= smoothstep(R * 1.1, formsOut(R), d);
-      level = lerp(level, s.level, market);
-    }
-    // The water was traced over the land without them: by a river or brook they give way to its banks, and by a
-    // lake to its shore (its rim holds it as the land's big shape has it, W3).
-    if (forms > 0 && r?.river) forms *= smoothstep(r.half + 10, r.half + 80, r.dist);
-    // By a brook what they raise gives way closer in: its bed lies on its valley's floor, not under a knoll or a swell
-    // of the detail (a trench dug through them). What they lower stays (dells keep above its water, below): faded
-    // too, the land by the brook stood up as a strip with a bare drop where the dells came back.
-    const clear = bk?.river ? smoothstep(bk.half + BROOK_CLEAR[0], bk.half + BROOK_CLEAR[1], bk.dist) : 1;
-    if (lake) { const keep = 1 - lake.calm(x, z); forms *= keep; calm *= keep; }
-    if (forms > 0) {
-      const off = this.landforms.offset(x, z) * (1 - this.volcanoes.shield(x, z)) + this.volcanoes.lift(x, z);
-      let shaped = Math.max(Math.min(level, 1), level + off * forms * (off > 0 ? clear : 1));
-      // By a brook they dig no lower than its water (a gully runs down into it, a dell beside it stays dry).
-      if (bk?.river && bk.dist < bk.valley && shaped < level) shaped = Math.max(shaped, Math.min(level, bk.level + 0.6 + (bk.dist - bk.half) * 0.04));
-      // Nor, past its valley, a dell beside it lower than its water (it left the brook on a bank above the dell).
-      else if (bk && shaped < level) shaped = Math.max(shaped, Math.min(level, this.hydro.brookFloor(x, z, DELL_REACH, -Infinity)));
-      level = shaped;
-    }
-    if (calm > 0) {
-      const rough = 1 + Math.min(4, e / 600);
-      const d = this.detail.fbm2(x / 70, z / 70, 3) * 2.2 + this.detail.fbm2(x / 9 + 71.3, z / 9 - 12.9, 2) * 0.25;
-      level = Math.max(Math.min(level, 0.5), level + d * rough * calm * (d > 0 ? clear : 1));
-    }
-    return level;
-  }
-
-  /**
-   * The land as it is before any water shapes it (phase W, layer 1): skeleton, landforms and detail, as the towns
-   * calm it. Water reads this; nothing in it reads water.
-   */
-  dryLand(x: number, z: number): number {
-    return this.landShape(x, z, null, null);
-  }
-
-  /**
-   * The land the water folds into (phase W): as `dryLand`, but with the landforms giving way to the rivers' and
-   * brooks' banks, before the water shapes its channels and banks into it.
-   */
-  landBeforeBanks(x: number, z: number): number {
-    return this.landShape(x, z, this.hydro.riverAt(x, z, this.here), this.hydro.brookAt(x, z, this.brook), this.hydro.lakeNear(x, z));
-  }
-
-  private landHeight(x: number, z: number): number {
-    const r = this.hydro.riverAt(x, z, this.here), bk = this.hydro.brookAt(x, z, this.brook);
-    const lake = this.hydro.lakeNear(x, z);
-    let level = this.landShape(x, z, r, bk, lake);
-    if (level <= 0) return level;
-    if (lake) level = lake.rim(x, z, level);
+  protected override shapeBuilt(x: number, z: number, level: number, r: WaterHere, bk: WaterHere): number {
+    if (this.roadNet.empty) return level;
     const land = level;
-    // Rivers shape their valleys, then brooks theirs in the land the rivers left (their levels come from it, D50),
-    // each blending out to the edge of its own valley, so where two meet the land stays whole.
-    const byRiver = shapeByWater(r, level);
-    level = shapeByWater(bk, byRiver);
-    // A brook coming down into a river's gorge never banks the land up in the river's bed: from the river's edge it
-    // may raise it at most as steeply as it rises away from it (else it dams the river).
-    if (r.river && level > byRiver) level = Math.min(level, byRiver + Math.max(0, r.dist - r.half - 1));
-    // In a lake the water banks nothing up: a river's or brook's levee there would dam the lake off from it (W3).
-    if (lake && level > land && lake.holds(x, z)) level = Math.max(land, Math.min(level, lake.level - 0.5));
-    // A road levels its bed and shoulders; a river still cuts its ford, and a brook its channel through the
-    // shoulders and, under the road's bridge, its bed (world/bridges.ts).
-    if (!this.roadNet.empty) {
-      const land = level;
-      level = this.roadNet.level(x, z, level);
-      if (inChannel(r)) level = Math.min(level, shapeByWater(r, level));
-      // (Eased back to the road over a metre and a half: a step there fell between the ground mesh's vertices.)
-      else if (inChannel(this.brook, 2) && brookCuts(this.roadNet, this.hydro, x, z)) {
-        level = Math.min(level, lerp(land, level, smoothstep(this.brook.half + 0.5, this.brook.half + 2, this.brook.dist)));
-      }
+    level = this.roadNet.level(x, z, level);
+    if (inChannel(r)) level = Math.min(level, shapeByWater(r, level));
+    // (Eased back to the road over a metre and a half: a step there fell between the ground mesh's vertices.)
+    else if (inChannel(bk, 2) && brookCuts(this.roadNet, this.hydro, x, z)) {
+      level = Math.min(level, lerp(land, level, smoothstep(bk.half + 0.5, bk.half + 2, bk.dist)));
     }
     return level;
   }

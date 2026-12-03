@@ -8,7 +8,7 @@ import { SURFACES } from '../setting/contract';
 import type { Terrain } from './terrain';
 import { canopySampler, type Canopy } from './canopy';
 import { TownGround } from './town';
-import { emptyWater, inChannel } from './hydro';
+import { emptyWater, inChannel } from '@futuremagic/land';
 
 export interface ChunkSpec {
   /** World position of the chunk's minimum corner. */

@@ -8,6 +8,7 @@
 
 import type { GradeKey } from '@futuremagic/stage';
 import type { SettlementSize } from '@futuremagic/settlement';
+import type { LandBiome, LandKind, LandShape } from '@futuremagic/land';
 
 export const CONTRACT_VERSION = 18;
 
@@ -44,62 +45,22 @@ export interface GrassDef {
   readonly dry: number;
 }
 
-export interface BiomeDef {
-  readonly id: string;
+/** A biome: where it grows and its landforms (the land's part, `LandBiome`), and what the game draws of it. */
+export interface BiomeDef extends LandBiome {
   readonly name: string;
-  /** Mean annual temperature range in °C where this biome grows. */
-  readonly temperature: readonly [number, number];
-  /** Moisture range, 0 (desert) to 1 (rainforest). */
-  readonly moisture: readonly [number, number];
   /** Ground colour (sRGB hex) of open land in this biome; rock, snow and sand come from the terrain material. */
   readonly ground: number;
   /** What open ground in this biome is made of; `ground` tints it. */
   readonly surface: Surface;
-  /** Optional elevation range in metres above the sea. */
-  readonly elevation?: readonly [number, number];
   /** Wild trees and shrubs; none if absent. */
   readonly flora?: FloraDef;
   /** Grass; none if absent. */
   readonly grass?: GrassDef;
-  /** The small shapes of the land here (D55, plan 5.9); none if absent. */
-  readonly landforms?: LandformMix;
 }
 
-/**
- * The shapes a landform can take (D55, plan 5.9): each is a rule in world/landforms.ts that bends the height
- * field over 30-500 m. Round ones: knoll, tor (a knoll with rock breaking through its crown), dell, sinkhole, cone (a
- * cinder cone: steep sides to a rim round a crater).
- * Long ones run along an axis: gully and ravine (cut downhill), ridge, scarp (a step in the land), dry valley,
- * bank and sunken lane (old work of hands). Boulders and erratics leave the ground as it is; their rock is all.
- */
-export const LANDFORM_SHAPES = ['knoll', 'tor', 'dell', 'sinkhole', 'gully', 'ravine', 'ridge', 'scarp', 'dryValley', 'bank', 'sunkenLane', 'boulders', 'erratic', 'cone'] as const;
-export type LandformShape = (typeof LANDFORM_SHAPES)[number];
-
-/** One kind of landform: its shape and how big it comes. */
-export interface LandformDef {
-  readonly id: string;
-  readonly shape: LandformShape;
-  /** Length (long shapes) or width (round ones), metres: at most 500. */
-  readonly size: readonly [number, number];
-  /** Width of a long shape, metres (round ones are as wide as long). */
-  readonly width?: readonly [number, number];
-  /** Rise (or depth, for hollows and cuts), metres. */
-  readonly height: readonly [number, number];
-  /** Share of dells that hold a pond, 0..1 (on level ground only). */
-  readonly pond?: number;
-  /** How much bare rock it shows, 0 (none) .. 1 (a crown of rock): where the rock meshes stand (L2). */
-  readonly rock?: number;
-}
-
-/** A biome's landforms: how many and which. */
-export interface LandformMix {
-  /** Landforms per square kilometre. */
-  readonly perKm2: number;
-  /** Height of the middle band of relief (waves 200-600 m across), metres. */
-  readonly relief: number;
-  /** Relative share of each landform (by id in `WorldShape.landforms`). */
-  readonly mix: Readonly<Record<string, number>>;
-}
+// The land's own types (the landforms, islands, mesas and swells, the biome and kind as the land reads them) come
+// from @futuremagic/land; the setting extends them with what else it keeps (plants, grass, ground, weather).
+export { LANDFORM_SHAPES, type IslandsDef, type LandformDef, type LandformMix, type LandformShape, type MesaDef, type SwellDef } from '@futuremagic/land';
 
 /**
  * The weather's climate (world/weather.ts): how big and fast its fronts are and how often it rains,
@@ -124,38 +85,18 @@ export interface WeatherDef {
   readonly drying: number;
 }
 
-/** The shape of the land: the skeleton's parameters (section 5.2). All lengths in metres. */
-export interface WorldShape {
-  /** Typical distance between continents' centres. */
-  readonly continentSpacing: number;
-  /** Share of the surface that is land, 0..1. */
-  readonly landFraction: number;
-  /** Deepest sea. */
-  readonly seaDepth: number;
-  /** Highest peaks above the sea. */
-  readonly mountainHeight: number;
-  /** Typical distance between mountain ranges. */
-  readonly rangeSpacing: number;
-  /** 0 = gentle and realistic, 1 = dramatic: steeper ranges, terraces, sharper cliffs (D18). */
-  readonly drama: number;
-  /** Mean temperature at sea level at the latitude of z = 0, °C. */
-  readonly baseTemperature: number;
-  /** Temperature change per kilometre northwards (negative z), °C. */
-  readonly northCooling: number;
-  /** Every biome. The skeleton takes the first whose ranges all hold, else the closest fit. */
-  readonly biomes: readonly BiomeDef[];
+/**
+ * The shape of the land (section 5.2): the skeleton's parameters, biomes, landforms, kinds of country (D55, plan 5.9)
+ * and islands (S7) are the land's (`LandShape`, @futuremagic/land; drama: D18); the rest is the game's. All lengths in
+ * metres.
+ */
+export interface WorldShape extends LandShape<BiomeDef, LandscapeKindDef> {
   /** The weather's climate. */
   readonly weather: WeatherDef;
   /** What grazes the farms' paddocks (the game draws each kind its own way). */
   readonly livestock: LivestockKind;
   /** The hens and cocks scratching in the farmyards and the town's back yards (none if absent). */
   readonly poultry?: PoultryDef;
-  /** The landforms the biomes' mixes name (D55); none if absent. */
-  readonly landforms?: readonly LandformDef[];
-  /** The kinds of country (D55, plan 5.9), each stretch of 5-20 km one of them; all open country if absent. */
-  readonly kinds?: readonly LandscapeKindDef[];
-  /** Islands out at sea (S7); none if absent. */
-  readonly islands?: IslandsDef;
 }
 
 /**
@@ -416,37 +357,11 @@ export interface CaveOreDef {
 }
 
 /**
- * Islands out at sea (S7, plan 13): the sea is cut into square cells, and a share of them holds an island well off
- * any coast, a rise of the sea floor whose top stands above the water, with its own beaches and cliffs.
- */
-export interface IslandsDef {
-  /** The cells' side (m); an island stays inside its cell. */
-  readonly cell: number;
-  /** Share of the cells with an island (where the sea is open enough). */
-  readonly chance: number;
-  /** Its rise's radius (m), least and most; the land above water is some 0.4-0.7 of it. */
-  readonly radius: readonly [number, number];
-  /** How far from the mainland's shore its middle lies at least (m): open water between. */
-  readonly off: number;
-}
-
-/**
  * A kind of country (D55, plan 5.9): the skeleton gives each stretch of 5-20 km one, by share, with a border
  * a kilometre or two wide. A kind sets the big shapes (mesa country's plateaus) and the landforms; one with
  * neither is the open country of hills, plains and the biomes' own landforms.
  */
-export interface LandscapeKindDef {
-  readonly id: string;
-  /** Relative share of the land. */
-  readonly share: number;
-  /** Mesa country: flat-topped plateaus with cliff walls. */
-  readonly mesa?: MesaDef;
-  /** Its own landforms (instead of the biome's), on the valley floors and plateau tops alike. */
-  readonly landforms?: LandformMix;
-  /** Its own big shapes over the land (downs' rounded hills, badlands' knife ridges). */
-  readonly swell?: SwellDef;
-  /** How bare of trees and bushes it is, 0..1 (a moor, badlands): the biome's plants thinned by this much. */
-  readonly bare?: number;
+export interface LandscapeKindDef extends LandKind {
   /** The ground it wears over the biome's (downs' short turf, a moor's heather, badlands' bare clay). */
   readonly wears?: KindGround;
 }
@@ -462,31 +377,6 @@ export interface KindGround {
   readonly grass?: GrassDef;
   readonly layer?: string;
   readonly share?: number;
-}
-
-/** A landscape kind's big shapes (D55): hills `height` metres high, `size` metres across; `sharp`: knife ridges with gullies between instead of rounded hills. */
-export interface SwellDef {
-  readonly height: number;
-  readonly size: number;
-  readonly sharp?: boolean;
-}
-
-/** Mesa country (D55, D56): plateaus with cliff walls, talus at their feet, valleys and canyons between. */
-export interface MesaDef {
-  /** Height of the plateaus over the valley floors, metres (each plateau its own). */
-  readonly height: readonly [number, number];
-  /** Share of the land the plateaus cover, 0..1. */
-  readonly cover: number;
-  /** Typical width of a plateau, metres. */
-  readonly size: number;
-  /** Steepness of the cliff walls, rise per metre. */
-  readonly steep: readonly [number, number];
-  /** Share of the cliff line that is a pass (a ramp of fallen rock or a gully up), 0..1. */
-  readonly passes: number;
-  /** Share of the cliff line whose rock offers holds (cracks, ledges, broken faces): climbed (D56), 0..1. */
-  readonly climbable: number;
-  /** How many steps the walls come in, at most (a bench between). */
-  readonly tiers: number;
 }
 
 /** Farm animals the game can draw. Sheep and pigs join when Actors has them. */

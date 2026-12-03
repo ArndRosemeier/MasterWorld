@@ -11,7 +11,7 @@ import { hash2f } from '@futuremagic/core';
 import type { Stage } from '@futuremagic/stage';
 import { ORIGIN } from '../origin';
 import { ROCKS } from '../materials';
-import { FORM_CELL } from '../../world/landforms';
+import { FORM_CELL } from '@futuremagic/land';
 import { ROCK_STRIDE, rockKinds } from '../../world/rocks';
 import { until, type WorldJobs } from '../../workers/pool';
 import { CameraCells } from '../cameraCells';

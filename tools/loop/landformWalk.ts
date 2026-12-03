@@ -12,7 +12,7 @@ import { parseSeed } from '@futuremagic/core';
 import { classic } from '../../src/setting/classic/index';
 import { firstDecisions, startPlace } from '../../src/vgm/builder';
 import { Terrain } from '../../src/world/terrain';
-import { BEACH } from '../../src/world/landforms';
+import { BEACH } from '@futuremagic/land';
 import { TownGround } from '../../src/world/town';
 import { WALK } from '../../src/game/walker';
 
@@ -38,7 +38,7 @@ function walk(x0: number, z0: number, dx: number, dz: number, km: number): { gap
   let since = 0, gap = 0, walked = 0, at: [number, number] = [x0, z0];
   for (let s = 0; s <= km * 1000; s += STEP) {
     const x = x0 + dx * s, z = z0 + dz * s, h = terrain.height(x, z);
-    // (The beach is not either: landforms keep off it by design, world/landforms.ts, and the sea is in view.)
+    // (The beach is not either: landforms keep off it by design, @futuremagic/land `landforms.ts`, and the sea is in view.)
     const beach = sk.elevation(x, z) < BEACH.elevation || sk.lastShore < BEACH.shore;
     if (terrain.waterDepth(x, z, h) > 0.4 || terrain.townGround(x, z) !== TownGround.None || beach) { since = 0; continue; }
     since += STEP / PACE; walked += STEP / PACE;

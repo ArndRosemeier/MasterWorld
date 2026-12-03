@@ -1,6 +1,6 @@
 /**
  * The classic setting's landforms (D55, plan 5.9): the small shapes of the land and each biome's mix of them.
- * Sizes in metres; the rules that shape them are in world/landforms.ts.
+ * Sizes in metres; the rules that shape them are in @futuremagic/land `landforms.ts`.
  */
 import type { LandformDef, LandformMix, LandscapeKindDef } from '../contract';
 

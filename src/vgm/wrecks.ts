@@ -10,7 +10,7 @@ import { deriveSeed, hash2f } from '@futuremagic/core';
 import type { SightDecision } from '../world/decisions';
 import type { NeedContext } from './answers';
 import { sightsOf } from './answers';
-import { ringSpot, spiralFind } from '../world/spiral';
+import { ringSpot, spiralFind } from '@futuremagic/land';
 import { byHarbour, harbourTowns } from '../world/town';
 import { seaWithin } from '../world/coast';
 

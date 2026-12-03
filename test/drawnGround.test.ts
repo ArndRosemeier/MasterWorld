@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSeed } from '@futuremagic/core';
-import { Skeleton } from '../src/world/skeleton';
+import { Skeleton } from '@futuremagic/land';
 import { Terrain } from '../src/world/terrain';
 import { CHUNK0, SEGS, buildChunk, finerFor, chunkIndex } from '../src/world/chunkMesh';
 import { DrawnGround, drawnSource, type DrawnSource } from '../src/world/drawnGround';

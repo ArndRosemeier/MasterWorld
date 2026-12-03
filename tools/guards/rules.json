@@ -24,7 +24,8 @@
     "roots": {
       "masterworld": "src",
       "core": "vendor/assetgenerator/packages/core/src",
-      "stage": "vendor/assetgenerator/packages/stage/src"
+      "stage": "vendor/assetgenerator/packages/stage/src",
+      "land": "vendor/assetgenerator/packages/land/src"
     }
   }
 }

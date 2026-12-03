@@ -7,7 +7,7 @@ import { FLORA_KINDS, FLORA_STRIDE, NEAR_SPACING, floraPlacement } from '../src/
 import { grassMask } from '../src/world/grass';
 import { ROAD_REACH, WAY_WIDTH, emptyRoad, roadMask } from '../src/world/roads';
 import { archY, bridgeMesh, bridgeSideAt, bridgesOn, deckAt, deckY } from '../src/world/bridges';
-import { emptyWater, inChannel } from '../src/world/hydro';
+import { emptyWater, inChannel } from '@futuremagic/land';
 import { Walker } from '../src/game/walker';
 import { frontierLand } from './frontierLand';
 

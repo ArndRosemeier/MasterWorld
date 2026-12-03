@@ -23,7 +23,7 @@ atomic `mkdir`, imports it and waits for its tests), so a process that is done e
 within a second of each other, however far the times last measured are off. Those times are in `tools/test/times.json`
 (`npm test -- --save-times` writes it anew; a file's time counts its setup at the top; a new file counts as 1 s until
 then). The rivers' and brooks' tiles one process traces are put in a folder made for the run and taken from there by
-the others (`tools/test/tileStore.mjs`, `useTileStore` in world/hydro.ts), so the same tile is traced once, not once per
+the others (`tools/test/tileStore.mjs`, `useTileStore` in @futuremagic/land `hydro.ts`), so the same tile is traced once, not once per
 process. `npm test -- test/town.test.ts` runs the files given, `TEST_PROCS=n npm test` with n processes.
 
 Because files share a process, a test file never changes what another one sees, and module-level state in `src`

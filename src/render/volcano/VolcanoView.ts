@@ -1,9 +1,9 @@
 /**
- * Active volcanoes drawn (K7d, docs/design/volcanoes.md; the land and its lava are world/volcano.ts, `Terrain.lavaAt`): for each
+ * Active volcanoes drawn (K7d, docs/design/volcanoes.md; the land and its lava are @futuremagic/land `volcano.ts`, `Terrain.lavaAt`): for each
  * volcano within sight, the lava lake in its crater, the flows down its flank, the sulphur crusts and crystals round its vents,
  * and the steam and ash that rise from them. The lava is a flat disc at the lake's level that the crater's walls hide, cut back
  * to where the ground meets that level, and a ribbon along each flow's line laid on the ground it is cut into (the same
- * functions that cut the channels, world/volcano.ts); the materials (render/materials/volcano.ts) do the rest.
+ * functions that cut the channels, @futuremagic/land `volcano.ts`); the materials (render/materials/volcano.ts) do the rest.
  *
  * The meshes are built on the main thread a piece at a time (one a frame) once a volcano comes within `NEAR`, and dropped
  * again beyond `FAR`; the steam is one instanced draw for every volcano in sight.
@@ -17,7 +17,7 @@ import { GLOW, GLOW_FEET, GLOW_MAX, LAVA, STEAM, STEAM_COLUMNS, STEAM_FEET, STEA
 import { ORIGIN } from '../origin';
 import type { Terrain } from '../../world/terrain';
 import { drawnOf } from '../../world/drawnGround';
-import { acrossFlow, flowHalf, type Flow, type Volcano } from '../../world/volcano';
+import { acrossFlow, flowHalf, type Flow, type Volcano } from '@futuremagic/land';
 
 /** A volcano is drawn from this far off (m, from its middle) and let go beyond the second. */
 const NEAR = 3200, FAR = 4400;
