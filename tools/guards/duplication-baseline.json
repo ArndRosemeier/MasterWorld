@@ -1146,5 +1146,25 @@
   {
     "key": "same name: land/land.ts#height + masterworld/main.ts#height",
     "reason": "Only the name matches: main.ts hands the hero's walker a height() (the cellar's floor, else the drawn land); Land.height (@futuremagic/land) is the natural land, which Terrain overrides with what stands on it."
+  },
+  {
+    "key": "idiom: [.from Array] in land/outline.ts + masterworld/app/title/Toys.ts + masterworld/setting/classic/growth.ts",
+    "reason": "`Array.from({ length }, fn)` filling a list (the land package's coast harmonics for World's drawn outline, AssetGenerator #227; the title's toys; the setting's growth table). The language's one way to fill an array, not a copied body."
+  },
+  {
+    "key": "same name: land/outline.ts#along + masterworld/app/title/Toys.ts#along",
+    "reason": "Only the short name of a local arrow helper matches: the land package's outline weighs a ridge's lift by distance from its line (AssetGenerator #227, World's peninsula); the title's toy follows a curve."
+  },
+  {
+    "key": "same name: land/outline.ts#along + masterworld/world/structures/bridge.ts#along",
+    "reason": "Only the short name of a local arrow helper matches: the land package's outline weighs a ridge's lift by distance from its line (AssetGenerator #227); the bridge reads the ground across its deck."
+  },
+  {
+    "key": "same name: land/outline.ts#at + masterworld/sim/nav.ts#at",
+    "reason": "Only the short name of a local arrow helper matches: the land package's outline puts a point on a circle round the peninsula's middle (AssetGenerator #227); nav turns a building's frame coordinates into world ones."
+  },
+  {
+    "key": "same name: land/outline.ts#line + masterworld/world/structures/masonry.ts#line",
+    "reason": "Only the name matches: the land package's outline draws the mainland's shore line (AssetGenerator #227, a local arrow helper); masonry's exported line() lays a wall between two points."
   }
 ]
