@@ -14,7 +14,7 @@ import { ROCKS } from '../materials';
 import { FORM_CELL } from '@futuremagic/land';
 import { ROCK_STRIDE, rockKinds } from '../../world/rocks';
 import { until, type WorldJobs } from '../../workers/pool';
-import { CameraCells } from '../cameraCells';
+import { CameraCells } from '@futuremagic/instances';
 
 /** Cells either way of the camera's (FORM_CELL each): rocks to about 900 m. */
 const REACH = 3;
